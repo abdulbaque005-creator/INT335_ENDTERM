@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>INT335 — Design Thinking 120-Question Mastery Studio</title>
+  <script>
+    // Apply saved or system theme before first paint to avoid theme flash
+    (function () {
+      try {
+        var saved = localStorage.getItem("int335_theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#questions-main">Skip to questions</a>
+
+  <!-- Top Sticky Shell: Brand Bar + Separate Unit 1-6 Navigator -->
+  <div class="top-shell">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">DT</div>
+          <div>
+            <h1 class="site-title">INT335 Question Studio</h1>
+            <p class="site-subtitle">120 Questions • 6 Units • 10 Scenario &amp; 10 Definition per Unit</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="header-pill-stat" aria-live="polite">
+            <span class="dot dot-attempted" aria-hidden="true"></span>
+            <span><strong id="hdr-attempted">0</strong>/120 Attempted</span>
+            <span class="sep" aria-hidden="true">•</span>
+            <span class="stat-right"><strong id="hdr-right">0</strong> Right</span>
+            <span class="sep" aria-hidden="true">•</span>
+            <span class="stat-wrong"><strong id="hdr-wrong">0</strong> Wrong</span>
+          </div>
+
+          <a href="#answer-board" class="btn btn-ghost board-jump-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <path d="M7 9h10M7 13h6M7 17h8"></path>
+            </svg>
+            <span>Board</span>
+          </a>
+
+          <button id="theme-toggle" type="button" class="btn btn-theme" aria-pressed="false" aria-label="Switch colour theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+            <span id="theme-label">Dark Mode</span>
+          </button>
+
+          <button id="reset-all-btn" type="button" class="btn btn-danger-outline" title="Clear all answers and start over">
+            Reset All
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Separate Dedicated Unit Navigator at the Top -->
+    <nav class="unit-navigator" aria-label="Unit Navigator (Units 1 to 6)">
+      <div class="unit-nav-inner">
+        <span class="unit-nav-label">Jump to Unit:</span>
+        <div id="unit-nav-links" class="unit-nav-links">
+          <!-- Populated dynamically for Units 1, 2, 3, 4, 5, 6 -->
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Sub-header Overview & Type Filter Bar -->
+  <section class="toolbar-band" aria-label="Question Display Controls">
+    <div class="toolbar-inner">
+      <div class="toolbar-copy">
+        <span class="badge-live">All 120 Questions Displayed</span>
+        <span class="toolbar-note">Click any option to grade immediately and log its 10–15 word explanation on the Answer Board.</span>
+      </div>
+      <div class="type-filter-group" role="group" aria-label="Filter visible question types">
+        <button type="button" class="filter-chip is-active" data-type-filter="all">All (120)</button>
+        <button type="button" class="filter-chip" data-type-filter="scenario">Scenario (60)</button>
+        <button type="button" class="filter-chip" data-type-filter="definition">Definition (60)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace: All 120 Questions + Live Answer Board -->
+  <div class="workspace-layout">
+    <main id="questions-main" class="questions-column" tabindex="-1">
+      <div id="units-container" class="units-container">
+        <!-- All 6 Unit sections and all 120 question cards rendered here -->
+      </div>
+    </main>
+
+    <!-- Sticky Right/Wrong/Attempted Answer Board -->
+    <aside id="answer-board" class="board-column" aria-label="Right, Wrong, and Attempted Answer Board">
+      <div class="board-card">
+        <div class="board-header">
+          <div>
+            <h2 class="board-title">Performance &amp; Review Board</h2>
+            <p class="board-subtitle">Right, wrong &amp; attempted questions with 10–15 word explanations</p>
+          </div>
+          <span id="board-accuracy" class="accuracy-badge">0% Accuracy</span>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-right" class="progress-seg progress-right" style="width: 0%"></div>
+          <div id="progress-wrong" class="progress-seg progress-wrong" style="width: 0%"></div>
+        </div>
+
+        <!-- KPI Counters -->
+        <div class="kpi-grid">
+          <div class="kpi-box kpi-attempted">
+            <span class="kpi-value" id="kpi-attempted">0</span>
+            <span class="kpi-label">Attempted</span>
+          </div>
+          <div class="kpi-box kpi-right">
+            <span class="kpi-value" id="kpi-right">0</span>
+            <span class="kpi-label">Right</span>
+          </div>
+          <div class="kpi-box kpi-wrong">
+            <span class="kpi-value" id="kpi-wrong">0</span>
+            <span class="kpi-label">Wrong</span>
+          </div>
+        </div>
+
+        <!-- Board Tabs -->
+        <div class="board-tabs" role="tablist" aria-label="Filter board entries">
+          <button type="button" role="tab" aria-selected="true" class="board-tab is-active" data-board-tab="attempted">
+            Attempted (<span id="tab-count-attempted">0</span>)
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="board-tab" data-board-tab="right">
+            Right (<span id="tab-count-right">0</span>)
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="board-tab" data-board-tab="wrong">
+            Wrong (<span id="tab-count-wrong">0</span>)
+          </button>
+        </div>
+
+        <!-- Unit Sub-filter inside Board -->
+        <div class="board-unit-filter-row">
+          <label for="board-unit-select" class="sr-only">Filter board by unit</label>
+          <select id="board-unit-select" class="board-select">
+            <option value="all">All Units (1–6)</option>
+            <option value="1">Unit 1 — Foundations</option>
+            <option value="2">Unit 2 — Empathy &amp; Observation</option>
+            <option value="3">Unit 3 — Ideation &amp; CPS</option>
+            <option value="4">Unit 4 — Prototyping</option>
+            <option value="5">Unit 5 — Testing &amp; CX</option>
+            <option value="6">Unit 6 — Iteration &amp; Pitching</option>
+          </select>
+        </div>
+
+        <!-- Board List -->
+        <div id="board-list" class="board-list" aria-live="polite">
+          <div class="board-empty">
+            <p class="board-empty-title">No questions attempted yet</p>
+            <p class="board-empty-text">Select an option on any of the 120 questions to populate this board with right, wrong, and attempted logs and concise 10–15 word explanations.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <button id="back-to-top" type="button" class="back-to-top" aria-label="Back to top" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+      <path d="M18 15l-6-6-6 6"></path>
+    </svg>
+  </button>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
